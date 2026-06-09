@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docente - Saber Pro UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; }
+        .sidebar { width: 260px; min-height: 100vh; background: linear-gradient(180deg, #1b4332 0%, #2d6a4f 100%); position: fixed; top: 0; left: 0; z-index: 100; }
+        .sidebar-brand { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; font-weight: 700; font-size: 18px; }
+        .sidebar-brand small { display: block; color: rgba(255,255,255,0.4); font-size: 12px; font-weight: 400; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.6); padding: 12px 20px; border-radius: 8px; margin: 2px 10px; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(52,211,153,0.2); color: #6ee7b7; }
+        .sidebar .nav-link i { font-size: 18px; }
+        .main-content { margin-left: 260px; padding: 30px; }
+        .topbar { background: white; border-radius: 12px; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .topbar h4 { margin: 0; font-weight: 700; color: #1a1a2e; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 4px solid #2d6a4f; }
+        .stat-card .number { font-size: 32px; font-weight: 700; color: #1a1a2e; }
+        .stat-card .label { color: #6c757d; font-size: 14px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card-header { background: #1b4332; color: white; border-radius: 12px 12px 0 0 !important; font-weight: 600; }
+        .table thead th { background: #f8f9fa; font-weight: 600; color: #495057; border: none; }
+        .nav-section-title { color: rgba(255,255,255,0.3); font-size: 11px; font-weight: 600; text-transform: uppercase; padding: 15px 20px 5px; letter-spacing: 1px; }
+        .badge-docente { background: rgba(45,106,79,0.1); color: #2d6a4f; border: 1px solid rgba(45,106,79,0.3); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+        .btn-green { background: #1b4332; border: none; color: white; border-radius: 8px; }
+        .btn-green:hover { background: #2d6a4f; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-mortarboard-fill me-2" style="color:#6ee7b7"></i> Saber Pro
+        <small>Panel Docente</small>
+    </div>
+    <nav class="mt-3">
+        <div class="nav-section-title">Principal</div>
+        <a href="#" class="nav-link active" onclick="return showSection('dashboard', this)">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <div class="nav-section-title">Consultas</div>
+        <a href="#" class="nav-link" onclick="return showSection('por-cedula', this)">
+            <i class="bi bi-person-search"></i> Buscar por Cedula
+        </a>
+        <a href="#" class="nav-link" onclick="return showSection('por-facultad', this)">
+            <i class="bi bi-building"></i> Buscar por Facultad
+        </a>
+        <div class="nav-section-title">Informes</div>
+        <a href="#" class="nav-link" onclick="return showSection('informe-general', this)">
+            <i class="bi bi-file-earmark-bar-graph"></i> Informe General
+        </a>
+        <a href="#" class="nav-link" onclick="return showSection('informe-beneficios', this)">
+            <i class="bi bi-award"></i> Informe Beneficios
+        </a>
+        <div class="nav-section-title">Informacion</div>
+        <a href="#" class="nav-link" onclick="return showSection('resolucion', this)">
+            <i class="bi bi-file-earmark-ruled"></i> Resolucion Beneficios
+        </a>
+        <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="/logout" class="nav-link" style="color:#ff6b6b;">
+                <i class="bi bi-box-arrow-left"></i> Cerrar Sesion
+            </a>
+        </div>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <h4 id="page-title"><i class="bi bi-speedometer2 me-2" style="color:#2d6a4f"></i>Dashboard</h4>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge-docente"><i class="bi bi-person-workspace me-1"></i>Docente</span>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="section active">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="number" th:text="${totalEstudiantes != null ? totalEstudiantes : 0}">0</div>
+                    <div class="label"><i class="bi bi-people me-1"></i>Total Estudiantes</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card" style="border-left-color:#0d6efd;">
+                    <div class="number">4</div>
+                    <div class="label"><i class="bi bi-building me-1"></i>Facultades</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card" style="border-left-color:#ffc107;">
+                    <div class="number">9</div>
+                    <div class="label"><i class="bi bi-journal-check me-1"></i>Competencias Evaluadas</div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header p-3"><i class="bi bi-info-circle me-2"></i>Bienvenido al Panel Docente</div>
+            <div class="card-body p-4">
+                <p class="text-muted">Desde este panel puedes consultar los resultados Saber Pro de los estudiantes por cedula o por facultad.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded">
+                            <i class="bi bi-person-search fs-2 text-success"></i>
+                            <div>
+                                <div class="fw-bold">Buscar por Cedula</div>
+                                <div class="text-muted small">Consulta resultados de un estudiante especifico</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded">
+                            <i class="bi bi-building fs-2 text-success"></i>
+                            <div>
+                                <div class="fw-bold">Buscar por Facultad</div>
+                                <div class="text-muted small">Ver todos los estudiantes de una facultad</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POR CEDULA -->
+    <div id="section-por-cedula" class="section">
+        <div class="card">
+            <div class="card-header p-3"><i class="bi bi-person-search me-2"></i>Buscar Estudiante por Cedula</div>
+            <div class="card-body">
+                <form th:action="@{/docente/buscar-cedula}" method="get" class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Numero de Documento</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="cedula" class="form-control"
+                                   placeholder="Ej: EK20183007722"
+                                   th:value="${cedulaBuscada}">
+                            <button type="submit" class="btn btn-green px-4">Buscar</button>
+                        </div>
+                    </div>
+                </form>
+                <div th:if="${estudianteBuscado != null}">
+                    <div class="card border p-3">
+                        <div class="row">
+                            <div class="col-md-4 border-end">
+                                <h5 class="fw-bold" th:text="${estudianteBuscado.primerNombre + ' ' + estudianteBuscado.primerApellido}"></h5>
+                                <p class="text-muted mb-1"><i class="bi bi-card-text me-1"></i><span th:text="${estudianteBuscado.tipoDocumento + ': ' + estudianteBuscado.numeroDocumento}"></span></p>
+                                <p class="text-muted mb-1"><i class="bi bi-envelope me-1"></i><span th:text="${estudianteBuscado.correo}"></span></p>
+                                <span th:if="${estudianteBuscado.aprobado}" class="badge bg-success">Aprobado Saber Pro</span>
+                                <span th:unless="${estudianteBuscado.aprobado}" class="badge bg-warning text-dark">No aprobado</span>
+                            </div>
+                            <div class="col-md-8">
+                                <h6 class="fw-bold mb-3">Resultados</h6>
+                                <div th:if="${resultadosBuscado != null and !resultadosBuscado.empty}">
+                                    <div th:each="r : ${resultadosBuscado}">
+                                        <div class="row g-2">
+                                            <div class="col-6 col-md-4">
+                                                <div class="bg-light rounded p-2 text-center">
+                                                    <div class="fw-bold text-success" th:text="${r.puntaje}">0</div>
+                                                    <div style="font-size:11px;" class="text-muted">Puntaje General</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="bg-light rounded p-2 text-center">
+                                                    <div class="fw-bold" th:text="${r.lecturaCritica}">0</div>
+                                                    <div style="font-size:11px;" class="text-muted">Lectura Critica</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="bg-light rounded p-2 text-center">
+                                                    <div class="fw-bold" th:text="${r.razonamientoCuantitativo}">0</div>
+                                                    <div style="font-size:11px;" class="text-muted">Razon. Cuant.</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="bg-light rounded p-2 text-center">
+                                                    <div class="fw-bold" th:text="${r.comunicacionEscrita}">0</div>
+                                                    <div style="font-size:11px;" class="text-muted">Com. Escrita</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="bg-light rounded p-2 text-center">
+                                                    <div class="fw-bold" th:text="${r.competenciasCiudadanas}">0</div>
+                                                    <div style="font-size:11px;" class="text-muted">Comp. Ciudadanas</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-md-4">
+                                                <div class="bg-light rounded p-2 text-center">
+                                                    <div class="fw-bold" th:text="${r.ingles}">0</div>
+                                                    <div style="font-size:11px;" class="text-muted">Ingles</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:if="${resultadosBuscado == null or resultadosBuscado.empty}" class="alert alert-warning mb-0">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>Este estudiante no tiene resultados registrados.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${errorBusqueda != null}" class="alert alert-danger">
+                    <i class="bi bi-x-circle me-2"></i><span th:text="${errorBusqueda}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POR FACULTAD -->
+    <div id="section-por-facultad" class="section">
+        <div class="card">
+            <div class="card-header p-3"><i class="bi bi-building me-2"></i>Buscar Estudiantes por Facultad</div>
+            <div class="card-body">
+                <form th:action="@{/docente/buscar-facultad}" method="get" class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Seleccionar Facultad</label>
+                        <select name="facultad" class="form-select">
+                            <option value="">Todas las facultades</option>
+                            <option value="Ingenieria de Sistemas">Ingenieria de Sistemas</option>
+                            <option value="Ingenieria Electronica">Ingenieria Electronica</option>
+                            <option value="Ingenieria Industrial">Ingenieria Industrial</option>
+                            <option value="Ingenieria Ambiental">Ingenieria Ambiental</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-green w-100">
+                            <i class="bi bi-search me-1"></i>Buscar
+                        </button>
+                    </div>
+                </form>
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Correo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}">
+                            <td th:text="${i.count}"></td>
+                            <td th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td th:text="${e.numeroDocumento}"></td>
+                            <td th:text="${e.correo}"></td>
+                            <td>
+                                <span th:if="${e.aprobado}" class="badge bg-success">Aprobado</span>
+                                <span th:unless="${e.aprobado}" class="badge bg-warning text-dark">Pendiente</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORME GENERAL -->
+    <div id="section-informe-general" class="section">
+        <div class="card">
+            <div class="card-header p-3"><i class="bi bi-file-earmark-bar-graph me-2"></i>Informe General</div>
+            <div class="card-body">
+                <table class="table table-hover table-sm align-middle">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Puntaje</th><th>Nivel</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}">
+                            <td th:text="${i.count}"></td>
+                            <td th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td th:text="${e.numeroDocumento}"></td>
+                            <td>-</td><td>-</td>
+                            <td>
+                                <span th:if="${e.aprobado}" class="badge bg-success">Aprobado</span>
+                                <span th:unless="${e.aprobado}" class="badge bg-secondary">Sin aprobar</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORME BENEFICIOS -->
+    <div id="section-informe-beneficios" class="section">
+        <div class="card">
+            <div class="card-header p-3"><i class="bi bi-award me-2"></i>Informe de Beneficios</div>
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Nombre</th><th>Documento</th><th>Puntaje</th><th>Beneficio</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e : ${estudiantes}" th:if="${e.aprobado}">
+                            <td th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td th:text="${e.numeroDocumento}"></td>
+                            <td>-</td>
+                            <td><span class="badge bg-info text-dark">Pendiente evaluacion</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOLUCION -->
+    <div id="section-resolucion" class="section">
+        <div class="card">
+            <div class="card-header p-3"><i class="bi bi-file-earmark-ruled me-2"></i>Resolucion de Beneficios</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="card border-success h-100"><div class="card-body"><h6 class="fw-bold text-success"><i class="bi bi-trophy me-2"></i>Nivel Superior</h6><p class="mb-1">Puntaje mayor o igual a 170</p><p class="mb-0 text-muted small">Matricula de Honor</p></div></div></div>
+                    <div class="col-md-6"><div class="card border-warning h-100"><div class="card-body"><h6 class="fw-bold text-warning"><i class="bi bi-star me-2"></i>Nivel Alto</h6><p class="mb-1">Puntaje entre 150 y 169</p><p class="mb-0 text-muted small">Descuento 25% matricula</p></div></div></div>
+                    <div class="col-md-6"><div class="card border-info h-100"><div class="card-body"><h6 class="fw-bold text-info"><i class="bi bi-check-circle me-2"></i>Nivel Medio</h6><p class="mb-1">Puntaje entre 130 y 149</p><p class="mb-0 text-muted small">Reconocimiento academico</p></div></div></div>
+                    <div class="col-md-6"><div class="card border-secondary h-100"><div class="card-body"><h6 class="fw-bold text-secondary"><i class="bi bi-person me-2"></i>Sin Beneficio</h6><p class="mb-1">Puntaje menor a 130</p><p class="mb-0 text-muted small">No aplica</p></div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function showSection(name, el) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+        document.getElementById('section-' + name).classList.add('active');
+        el.classList.add('active');
+        return false;
+    }
+</script>
+</body>
+</html>

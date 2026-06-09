@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador - Saber Pro UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --uts-green: #8DC63F;
+            --uts-green-dark: #6aa32e;
+            --uts-green-light: #a8d55a;
+            --uts-gray: #58595B;
+            --uts-gray-light: #8a8b8d;
+            --uts-dark: #1c1c1e;
+            --uts-sidebar: #1e2a1a;
+            --uts-sidebar-2: #243020;
+            --surface: #f4f6f0;
+            --card-bg: #ffffff;
+            --border: #e2e8d8;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--surface); margin: 0; }
+
+        .sidebar {
+            width: 270px; min-height: 100vh; background: var(--uts-sidebar);
+            position: fixed; top: 0; left: 0; z-index: 200;
+            display: flex; flex-direction: column;
+            border-right: 1px solid rgba(141,198,63,0.15);
+        }
+        .sidebar-brand { padding: 24px 20px 20px; border-bottom: 1px solid rgba(141,198,63,0.15); }
+        .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .brand-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: #fff; box-shadow: 0 4px 12px rgba(141,198,63,0.35);
+        }
+        .brand-text { color: #fff; font-weight: 800; font-size: 18px; line-height: 1; }
+        .brand-sub { color: rgba(141,198,63,0.7); font-size: 11px; margin-top: 2px; }
+        .brand-tagline { color: rgba(255,255,255,0.25); font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
+        .nav-section-title { color: rgba(141,198,63,0.45); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; padding: 16px 14px 4px; }
+        .sidebar nav { flex: 1; padding: 0 10px; }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.5); padding: 10px 14px; border-radius: 10px; margin: 2px 0;
+            transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+            font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer;
+        }
+        .sidebar .nav-link i { font-size: 16px; width: 20px; text-align: center; }
+        .sidebar .nav-link:hover { background: rgba(141,198,63,0.1); color: var(--uts-green-light); }
+        .sidebar .nav-link.active {
+            background: linear-gradient(90deg, rgba(141,198,63,0.2), rgba(141,198,63,0.05));
+            color: var(--uts-green); border-left: 3px solid var(--uts-green);
+        }
+        .sidebar-footer { padding: 16px 10px 20px; border-top: 1px solid rgba(141,198,63,0.1); }
+        .sidebar-footer .nav-link { color: rgba(255,100,100,0.6); }
+        .sidebar-footer .nav-link:hover { background: rgba(255,100,100,0.1); color: #ff6b6b; }
+
+        .main-content { margin-left: 270px; padding: 28px 32px; min-height: 100vh; }
+
+        .topbar {
+            background: var(--card-bg); border-radius: 14px; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid var(--border);
+        }
+        .topbar h4 { margin: 0; font-weight: 700; font-size: 20px; color: var(--uts-dark); }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .badge-admin {
+            background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark));
+            color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+        .topbar-date { color: var(--uts-gray-light); font-size: 12px; font-weight: 500; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px; }
+        .stat-card {
+            background: var(--card-bg); border-radius: 16px; padding: 22px;
+            border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .stat-card::after {
+            content: ''; position: absolute; top: 0; right: 0;
+            width: 80px; height: 80px; border-radius: 0 16px 0 80px; opacity: 0.07;
+        }
+        .stat-card-1::after { background: var(--uts-green); }
+        .stat-card-2::after { background: #3b82f6; }
+        .stat-card-3::after { background: #f59e0b; }
+        .stat-card-4::after { background: #8b5cf6; }
+        .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px; }
+        .stat-icon-1 { background: rgba(141,198,63,0.12); color: var(--uts-green-dark); }
+        .stat-icon-2 { background: rgba(59,130,246,0.12); color: #3b82f6; }
+        .stat-icon-3 { background: rgba(245,158,11,0.12); color: #f59e0b; }
+        .stat-icon-4 { background: rgba(139,92,246,0.12); color: #8b5cf6; }
+        .stat-number { font-size: 34px; font-weight: 800; color: var(--uts-dark); line-height: 1; margin-bottom: 4px; }
+        .stat-label { color: var(--uts-gray-light); font-size: 13px; font-weight: 500; }
+        .stat-trend { font-size: 11px; margin-top: 8px; color: var(--uts-green-dark); font-weight: 600; }
+
+        .card { border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; background: var(--card-bg); }
+        .card-header {
+            background: linear-gradient(135deg, var(--uts-sidebar), var(--uts-sidebar-2));
+            color: #fff; padding: 16px 20px; font-weight: 600; font-size: 15px;
+            display: flex; align-items: center; gap: 8px;
+            border-bottom: 3px solid var(--uts-green); border-radius: 0 !important;
+        }
+        .card-header .hdr-badge {
+            background: rgba(141,198,63,0.2); color: var(--uts-green-light);
+            font-size: 11px; margin-left: auto; border-radius: 20px; padding: 3px 10px; font-weight: 600;
+        }
+
+        .table { font-size: 14px; margin: 0; }
+        .table thead th {
+            background: #f8faf4; color: var(--uts-gray); font-weight: 600;
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+            border: none; padding: 12px 16px;
+        }
+        .table tbody td { padding: 12px 16px; vertical-align: middle; border-color: var(--border); color: #3a3a3a; }
+        .table tbody tr:hover { background: #f8faf4; }
+
+        .role-admin { background: rgba(141,198,63,0.12); color: var(--uts-green-dark); border: 1px solid rgba(141,198,63,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .role-coordinador { background: rgba(59,130,246,0.1); color: #2563eb; border: 1px solid rgba(59,130,246,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .role-docente { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .role-estudiante { background: rgba(139,92,246,0.1); color: #7c3aed; border: 1px solid rgba(139,92,246,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .role-director { background: rgba(59,130,246,0.1); color: #2563eb; border: 1px solid rgba(59,130,246,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        .btn-uts {
+            background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark));
+            border: none; color: #fff; border-radius: 10px; font-weight: 600; font-size: 14px;
+            padding: 9px 20px; transition: all 0.2s; box-shadow: 0 4px 12px rgba(141,198,63,0.3);
+            font-family: 'Outfit', sans-serif; cursor: pointer;
+        }
+        .btn-uts:hover { background: linear-gradient(135deg, var(--uts-green-light), var(--uts-green)); color: #fff; transform: translateY(-1px); }
+
+        .form-control, .form-select {
+            border: 1.5px solid var(--border); border-radius: 10px;
+            font-size: 14px; padding: 9px 14px; font-family: 'Outfit', sans-serif;
+        }
+        .form-control:focus, .form-select:focus { border-color: var(--uts-green); box-shadow: 0 0 0 3px rgba(141,198,63,0.15); }
+        .form-label { font-weight: 600; font-size: 13px; color: var(--uts-gray); margin-bottom: 6px; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .facultad-card {
+            background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 16px;
+            padding: 28px 20px; text-align: center; transition: all 0.2s;
+        }
+        .facultad-card:hover { border-color: var(--uts-green); box-shadow: 0 8px 24px rgba(141,198,63,0.15); transform: translateY(-3px); }
+        .facultad-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark));
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 14px; font-size: 28px; color: #fff; box-shadow: 0 6px 16px rgba(141,198,63,0.3);
+        }
+
+        .beneficio-card { border-radius: 14px; padding: 20px; border: 1.5px solid; }
+        .beneficio-superior { border-color: rgba(141,198,63,0.4); background: rgba(141,198,63,0.05); }
+        .beneficio-alto { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+        .beneficio-medio { border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.05); }
+        .beneficio-ninguno { border-color: rgba(88,89,91,0.3); background: rgba(88,89,91,0.04); }
+
+        .user-avatar {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark));
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 700; font-size: 13px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--uts-sidebar) 0%, var(--uts-sidebar-2) 50%, #2a3d22 100%);
+            border-radius: 16px; padding: 28px 32px; color: #fff;
+            margin-bottom: 28px; position: relative; overflow: hidden;
+            border: 1px solid rgba(141,198,63,0.2);
+        }
+        .welcome-banner::before {
+            content: ''; position: absolute; top: -40px; right: -40px;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(141,198,63,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .welcome-banner::after {
+            content: '¡LO HACEMOS POSIBLE!'; position: absolute; bottom: 14px; right: 24px;
+            font-size: 11px; font-weight: 700; letter-spacing: 3px; color: rgba(141,198,63,0.3);
+        }
+        .welcome-banner h2 { font-weight: 800; font-size: 22px; margin: 0 0 4px; }
+        .welcome-banner p { color: rgba(255,255,255,0.55); font-size: 14px; margin: 0; }
+        .welcome-banner .uts-pill {
+            display: inline-block; background: rgba(141,198,63,0.2);
+            border: 1px solid rgba(141,198,63,0.4); color: var(--uts-green-light);
+            border-radius: 20px; font-size: 11px; font-weight: 700;
+            padding: 3px 12px; letter-spacing: 1px; margin-bottom: 12px;
+        }
+
+        .form-section-title {
+            font-size: 12px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1.5px; color: var(--uts-green-dark); margin-bottom: 14px;
+            padding-bottom: 8px; border-bottom: 2px solid rgba(141,198,63,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div>
+                <div class="brand-text">Saber Pro</div>
+                <div class="brand-sub">UTS · 2026</div>
+            </div>
+        </div>
+        <div class="brand-tagline">Panel Administrador</div>
+    </div>
+
+    <nav class="mt-1">
+        <div class="nav-section-title">Principal</div>
+        <a href="javascript:void(0)" class="nav-link active" onclick="showSection('dashboard', this)">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+
+        <div class="nav-section-title">Gestión</div>
+        <a href="javascript:void(0)" class="nav-link" onclick="showSection('directores', this)">
+            <i class="bi bi-person-badge"></i> Directores
+        </a>
+        <a href="javascript:void(0)" class="nav-link" onclick="showSection('docentes', this)">
+            <i class="bi bi-person-workspace"></i> Docentes
+        </a>
+        <a href="javascript:void(0)" class="nav-link" onclick="showSection('facultades', this)">
+            <i class="bi bi-building"></i> Facultades
+        </a>
+        <a href="javascript:void(0)" class="nav-link" onclick="showSection('usuarios', this)">
+            <i class="bi bi-people"></i> Usuarios Sistema
+        </a>
+
+        <div class="nav-section-title">Configuración</div>
+        <a href="javascript:void(0)" class="nav-link" onclick="showSection('beneficios', this)">
+            <i class="bi bi-award"></i> Resolución Beneficios
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="nav-link">
+            <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+        </a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <h4 id="page-title"><i class="bi bi-speedometer2 me-2" style="color:var(--uts-green)"></i>Dashboard</h4>
+        <div class="topbar-right">
+            <span class="topbar-date" id="current-date"></span>
+            <span class="badge-admin"><i class="bi bi-shield-check me-1"></i>Administrador</span>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="section active">
+        <div class="welcome-banner">
+            <div class="uts-pill">UNIDADES TECNOLÓGICAS DE SANTANDER</div>
+            <h2>Bienvenido, Administrador</h2>
+            <p>Sistema de Gestión Saber Pro · Año académico 2026</p>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card stat-card-1">
+                <div class="stat-icon stat-icon-1"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-number" th:text="${totalEstudiantes != null ? totalEstudiantes : 0}">0</div>
+                <div class="stat-label">Total Estudiantes</div>
+                <div class="stat-trend"><i class="bi bi-arrow-up-short"></i> Registrados 2026</div>
+            </div>
+            <div class="stat-card stat-card-2">
+                <div class="stat-icon stat-icon-2"><i class="bi bi-person-check-fill"></i></div>
+                <div class="stat-number" th:text="${usuarios != null ? usuarios.size() : 0}">0</div>
+                <div class="stat-label">Usuarios Sistema</div>
+                <div class="stat-trend" style="color:#3b82f6;"><i class="bi bi-dot"></i> Activos</div>
+            </div>
+            <div class="stat-card stat-card-3">
+                <div class="stat-icon stat-icon-3"><i class="bi bi-building-fill"></i></div>
+                <div class="stat-number">4</div>
+                <div class="stat-label">Facultades</div>
+                <div class="stat-trend" style="color:#f59e0b;"><i class="bi bi-dot"></i> Ingeniería</div>
+            </div>
+            <div class="stat-card stat-card-4">
+                <div class="stat-icon stat-icon-4"><i class="bi bi-journal-check"></i></div>
+                <div class="stat-number">9</div>
+                <div class="stat-label">Competencias</div>
+                <div class="stat-trend" style="color:#8b5cf6;"><i class="bi bi-dot"></i> Evaluadas</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-people-fill"></i> Usuarios del Sistema
+                <span class="hdr-badge" th:text="${usuarios != null ? usuarios.size() + ' usuarios' : '0 usuarios'}">0 usuarios</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>#</th><th>Usuario</th><th>Email</th><th>Cédula</th><th>Celular</th><th>Rol</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u, i : ${usuarios}">
+                            <td th:text="${i.count}" style="color:var(--uts-gray-light);font-weight:600;"></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="user-avatar" th:text="${u.nombre != null ? u.nombre.substring(0,1) : '?'}">A</div>
+                                    <span th:text="${u.nombre}" style="font-weight:600;"></span>
+                                </div>
+                            </td>
+                            <td th:text="${u.email}" style="color:var(--uts-gray-light);"></td>
+                            <td th:text="${u.cedula != null ? u.cedula : '-'}"></td>
+                            <td th:text="${u.celular != null ? u.celular : '-'}"></td>
+                            <td>
+                                <span th:if="${u.rol == 'ADMIN'}" class="role-admin">Admin</span>
+                                <span th:if="${u.rol == 'COORDINADOR'}" class="role-coordinador">Coordinador</span>
+                                <span th:if="${u.rol == 'DOCENTE'}" class="role-docente">Docente</span>
+                                <span th:if="${u.rol == 'ESTUDIANTE'}" class="role-estudiante">Estudiante</span>
+                                <span th:if="${u.rol == 'DIRECTOR'}" class="role-director">Director</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/eliminar-usuario/{id}(id=${u.id})}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   style="border-radius:8px;font-size:12px;"
+                                   onclick="return confirm('¿Eliminar este usuario?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIRECTORES -->
+    <div id="section-directores" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-badge-fill"></i> Gestión de Directores</div>
+            <div class="card-body p-4">
+                <div class="form-section-title"><i class="bi bi-plus-circle me-2"></i>Registrar Nuevo Director</div>
+                <form th:action="@{/admin/guardar-usuario}" method="post">
+                    <input type="hidden" name="rol" value="DIRECTOR">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Nombre completo</label>
+                            <input type="text" name="nombre" class="form-control" placeholder="Nombre del director" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email institucional</label>
+                            <input type="email" name="email" class="form-control" placeholder="email@uts.edu.co" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Cédula</label>
+                            <input type="text" name="cedula" class="form-control" placeholder="Nro. documento" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Celular</label>
+                            <input type="text" name="celular" class="form-control" placeholder="3001234567" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-uts w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Agregar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <div class="form-section-title mt-2"><i class="bi bi-list-ul me-2"></i>Directores Registrados</div>
+                <table class="table table-hover">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>Cédula</th><th>Celular</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="u, i : ${usuarios}" th:if="${u.rol == 'DIRECTOR'}">
+                            <td th:text="${i.count}" style="color:var(--uts-gray-light);font-weight:600;"></td>
+                            <td style="font-weight:600;" th:text="${u.nombre}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${u.email}"></td>
+                            <td th:text="${u.cedula != null ? u.cedula : '-'}"></td>
+                            <td th:text="${u.celular != null ? u.celular : '-'}"></td>
+                            <td>
+                                <a th:href="@{/admin/eliminar-usuario/{id}(id=${u.id})}"
+                                   class="btn btn-sm btn-outline-danger" style="border-radius:8px;"
+                                   onclick="return confirm('¿Eliminar?')"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCENTES -->
+    <div id="section-docentes" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-workspace"></i> Gestión de Docentes</div>
+            <div class="card-body p-4">
+                <div class="form-section-title"><i class="bi bi-plus-circle me-2"></i>Registrar Nuevo Docente</div>
+                <form th:action="@{/admin/guardar-usuario}" method="post">
+                    <input type="hidden" name="rol" value="DOCENTE">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Nombre completo</label>
+                            <input type="text" name="nombre" class="form-control" placeholder="Nombre del docente" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email institucional</label>
+                            <input type="email" name="email" class="form-control" placeholder="email@uts.edu.co" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Cédula</label>
+                            <input type="text" name="cedula" class="form-control" placeholder="Nro. documento" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Celular</label>
+                            <input type="text" name="celular" class="form-control" placeholder="3001234567" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-uts w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Agregar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <div class="form-section-title mt-2"><i class="bi bi-list-ul me-2"></i>Docentes Registrados</div>
+                <table class="table table-hover">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>Cédula</th><th>Celular</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="u, i : ${usuarios}" th:if="${u.rol == 'DOCENTE'}">
+                            <td th:text="${i.count}" style="color:var(--uts-gray-light);font-weight:600;"></td>
+                            <td style="font-weight:600;" th:text="${u.nombre}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${u.email}"></td>
+                            <td th:text="${u.cedula != null ? u.cedula : '-'}"></td>
+                            <td th:text="${u.celular != null ? u.celular : '-'}"></td>
+                            <td>
+                                <a th:href="@{/admin/eliminar-usuario/{id}(id=${u.id})}"
+                                   class="btn btn-sm btn-outline-danger" style="border-radius:8px;"
+                                   onclick="return confirm('¿Eliminar?')"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- FACULTADES -->
+    <div id="section-facultades" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-building-fill"></i> Facultades Registradas</div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="facultad-card">
+                            <div class="facultad-icon"><i class="bi bi-laptop"></i></div>
+                            <h6 class="fw-bold mb-1" style="color:var(--uts-dark)">Ingeniería de Sistemas</h6>
+                            <span class="badge bg-success">Activa</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="facultad-card">
+                            <div class="facultad-icon"><i class="bi bi-cpu-fill"></i></div>
+                            <h6 class="fw-bold mb-1" style="color:var(--uts-dark)">Ingeniería Electrónica</h6>
+                            <span class="badge bg-success">Activa</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="facultad-card">
+                            <div class="facultad-icon"><i class="bi bi-gear-fill"></i></div>
+                            <h6 class="fw-bold mb-1" style="color:var(--uts-dark)">Ingeniería Industrial</h6>
+                            <span class="badge bg-success">Activa</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="facultad-card">
+                            <div class="facultad-icon"><i class="bi bi-droplet-fill"></i></div>
+                            <h6 class="fw-bold mb-1" style="color:var(--uts-dark)">Ingeniería Ambiental</h6>
+                            <span class="badge bg-success">Activa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USUARIOS SISTEMA -->
+    <div id="section-usuarios" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-people-fill"></i> Usuarios del Sistema</div>
+            <div class="card-body p-4">
+                <div class="form-section-title"><i class="bi bi-plus-circle me-2"></i>Crear Nuevo Usuario</div>
+                <form th:action="@{/admin/guardar-usuario}" method="post">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label">Nombre completo</label>
+                            <input type="text" name="nombre" class="form-control" placeholder="Nombre" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Email institucional</label>
+                            <input type="email" name="email" class="form-control" placeholder="email@uts.edu.co" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Cédula</label>
+                            <input type="text" name="cedula" class="form-control" placeholder="Nro. cédula" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Celular</label>
+                            <input type="text" name="celular" class="form-control" placeholder="3001234567" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Rol</label>
+                            <select name="rol" class="form-select" required>
+                                <option value="">Seleccione...</option>
+                                <option value="ADMIN">Administrador</option>
+                                <option value="COORDINADOR">Coordinador</option>
+                                <option value="DOCENTE">Docente</option>
+                                <option value="DIRECTOR">Director</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-uts w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Guardar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <div class="form-section-title mt-2"><i class="bi bi-list-ul me-2"></i>Todos los Usuarios</div>
+                <table class="table table-hover">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>Cédula</th><th>Celular</th><th>Rol</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="u, i : ${usuarios}">
+                            <td th:text="${i.count}" style="color:var(--uts-gray-light);font-weight:600;"></td>
+                            <td style="font-weight:600;" th:text="${u.nombre}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${u.email}"></td>
+                            <td th:text="${u.cedula != null ? u.cedula : '-'}"></td>
+                            <td th:text="${u.celular != null ? u.celular : '-'}"></td>
+                            <td>
+                                <span th:if="${u.rol == 'ADMIN'}" class="role-admin">Admin</span>
+                                <span th:if="${u.rol == 'COORDINADOR'}" class="role-coordinador">Coordinador</span>
+                                <span th:if="${u.rol == 'DOCENTE'}" class="role-docente">Docente</span>
+                                <span th:if="${u.rol == 'DIRECTOR'}" class="role-director">Director</span>
+                                <span th:if="${u.rol == 'ESTUDIANTE'}" class="role-estudiante">Estudiante</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/eliminar-usuario/{id}(id=${u.id})}"
+                                   class="btn btn-sm btn-outline-danger" style="border-radius:8px;"
+                                   onclick="return confirm('¿Eliminar?')"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- BENEFICIOS -->
+    <div id="section-beneficios" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-award-fill"></i> Resolución de Beneficios Académicos</div>
+            <div class="card-body p-4">
+                <div class="alert mb-4" style="background:rgba(141,198,63,0.08);border:1.5px solid rgba(141,198,63,0.3);border-radius:12px;color:var(--uts-gray);font-size:14px;">
+                    <i class="bi bi-info-circle-fill me-2" style="color:var(--uts-green-dark);"></i>
+                    Criterios institucionales para acceder a beneficios académicos según la resolución vigente de las Unidades Tecnológicas de Santander.
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="beneficio-card beneficio-superior">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div style="width:40px;height:40px;background:rgba(141,198,63,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--uts-green-dark);"><i class="bi bi-trophy-fill"></i></div>
+                                <h6 class="fw-bold mb-0" style="color:var(--uts-green-dark)">Nivel Superior</h6>
+                            </div>
+                            <p class="mb-1" style="font-size:14px;">Puntaje global <strong>&ge; 170 puntos</strong></p>
+                            <p class="mb-0 text-muted" style="font-size:13px;"><i class="bi bi-gift me-1"></i>Beneficio: Matrícula de Honor</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="beneficio-card beneficio-alto">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div style="width:40px;height:40px;background:rgba(245,158,11,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#d97706;"><i class="bi bi-star-fill"></i></div>
+                                <h6 class="fw-bold mb-0" style="color:#d97706">Nivel Alto</h6>
+                            </div>
+                            <p class="mb-1" style="font-size:14px;">Puntaje global entre <strong>150 y 169 puntos</strong></p>
+                            <p class="mb-0 text-muted" style="font-size:13px;"><i class="bi bi-gift me-1"></i>Beneficio: Descuento 25% matrícula</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="beneficio-card beneficio-medio">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div style="width:40px;height:40px;background:rgba(59,130,246,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#3b82f6;"><i class="bi bi-patch-check-fill"></i></div>
+                                <h6 class="fw-bold mb-0" style="color:#3b82f6">Nivel Medio</h6>
+                            </div>
+                            <p class="mb-1" style="font-size:14px;">Puntaje global entre <strong>130 y 149 puntos</strong></p>
+                            <p class="mb-0 text-muted" style="font-size:13px;"><i class="bi bi-gift me-1"></i>Beneficio: Reconocimiento académico</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="beneficio-card beneficio-ninguno">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div style="width:40px;height:40px;background:rgba(88,89,91,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#58595B;"><i class="bi bi-person"></i></div>
+                                <h6 class="fw-bold mb-0" style="color:#58595B">Sin Beneficio</h6>
+                            </div>
+                            <p class="mb-1" style="font-size:14px;">Puntaje global <strong>&lt; 130 puntos</strong></p>
+                            <p class="mb-0 text-muted" style="font-size:13px;"><i class="bi bi-x-circle me-1"></i>No aplica para beneficio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    var sectionTitles = {
+        'dashboard':  '<i class="bi bi-speedometer2 me-2" style="color:var(--uts-green)"></i>Dashboard',
+        'directores': '<i class="bi bi-person-badge me-2" style="color:var(--uts-green)"></i>Gestion de Directores',
+        'docentes':   '<i class="bi bi-person-workspace me-2" style="color:var(--uts-green)"></i>Gestion de Docentes',
+        'facultades': '<i class="bi bi-building me-2" style="color:var(--uts-green)"></i>Facultades',
+        'usuarios':   '<i class="bi bi-people me-2" style="color:var(--uts-green)"></i>Usuarios del Sistema',
+        'beneficios': '<i class="bi bi-award me-2" style="color:var(--uts-green)"></i>Resolucion de Beneficios'
+    };
+
+    function showSection(name, el) {
+        var sections = document.querySelectorAll('.section');
+        for (var i = 0; i < sections.length; i++) {
+            sections[i].classList.remove('active');
+        }
+        var links = document.querySelectorAll('.sidebar .nav-link');
+        for (var j = 0; j < links.length; j++) {
+            links[j].classList.remove('active');
+        }
+        var target = document.getElementById('section-' + name);
+        if (target) { target.classList.add('active'); }
+        el.classList.add('active');
+        var titleEl = document.getElementById('page-title');
+        if (titleEl && sectionTitles[name]) { titleEl.innerHTML = sectionTitles[name]; }
+    }
+
+    var d = new Date();
+    var dateEl = document.getElementById('current-date');
+    if (dateEl) {
+        dateEl.textContent = d.toLocaleDateString('es-CO', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+    }
+</script>
+</body>
+</html>
