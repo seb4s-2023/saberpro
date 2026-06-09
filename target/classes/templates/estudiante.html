@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiante - Saber Pro UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; }
+        .sidebar { width: 260px; min-height: 100vh; background: linear-gradient(180deg, #312e81 0%, #4338ca 100%); position: fixed; top: 0; left: 0; z-index: 100; }
+        .sidebar-brand { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; font-weight: 700; font-size: 18px; }
+        .sidebar-brand small { display: block; color: rgba(255,255,255,0.4); font-size: 12px; font-weight: 400; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.6); padding: 12px 20px; border-radius: 8px; margin: 2px 10px; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(167,139,250,0.25); color: #c4b5fd; }
+        .sidebar .nav-link i { font-size: 18px; }
+        .main-content { margin-left: 260px; padding: 30px; }
+        .topbar { background: white; border-radius: 12px; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .topbar h4 { margin: 0; font-weight: 700; color: #1a1a2e; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card-header { background: #312e81; color: white; border-radius: 12px 12px 0 0 !important; font-weight: 600; padding: 14px 20px; }
+        .table thead th { background: #f8f9fa; font-weight: 600; color: #495057; border: none; }
+        .nav-section-title { color: rgba(255,255,255,0.3); font-size: 11px; font-weight: 600; text-transform: uppercase; padding: 15px 20px 5px; letter-spacing: 1px; }
+        .badge-est { background: rgba(99,102,241,0.1); color: #6366f1; border: 1px solid rgba(99,102,241,0.3); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+        .btn-purple { background: #4338ca; border: none; color: white; border-radius: 8px; font-weight: 600; padding: 9px 20px; }
+        .btn-purple:hover { background: #312e81; color: white; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 4px solid #6366f1; }
+        .stat-card .number { font-size: 32px; font-weight: 700; color: #1a1a2e; }
+        .stat-card .label { color: #6c757d; font-size: 14px; }
+        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #4338ca, #312e81); display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; margin: 0 auto 15px; }
+        .competencia-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f2f5; }
+        .competencia-row:last-child { border-bottom: none; }
+        .nivel-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #ede9fe; color: #312e81; }
+        .nivel-4 { background: #d1fae5; color: #065f46; }
+        .nivel-3 { background: #dbeafe; color: #1e40af; }
+        .nivel-2 { background: #fef3c7; color: #92400e; }
+        .nivel-1 { background: #fee2e2; color: #991b1b; }
+
+        /* Recibo upload */
+        .upload-zone { border: 2px dashed #a78bfa; border-radius: 14px; padding: 40px 20px; text-align: center; background: rgba(99,102,241,0.04); transition: all 0.2s; cursor: pointer; }
+        .upload-zone:hover { border-color: #6366f1; background: rgba(99,102,241,0.08); }
+        .upload-zone i { font-size: 48px; color: #a78bfa; margin-bottom: 12px; display: block; }
+        .recibo-badge-pendiente { background: rgba(245,158,11,0.12); color: #d97706; border: 1px solid rgba(245,158,11,0.35); padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .recibo-badge-aprobado  { background: rgba(16,185,129,0.12); color: #065f46; border: 1px solid rgba(16,185,129,0.35); padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-mortarboard-fill me-2" style="color:#c4b5fd"></i> Saber Pro
+        <small>Panel Estudiante</small>
+    </div>
+    <nav class="mt-3">
+        <div class="nav-section-title">Mi Cuenta</div>
+        <a href="#" class="nav-link active" onclick="return showSection('dashboard', this)">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="#" class="nav-link" onclick="return showSection('datos-personales', this)">
+            <i class="bi bi-person-circle"></i> Datos Personales
+        </a>
+        <a href="#" class="nav-link" onclick="return showSection('recibo-tyt', this)">
+            <i class="bi bi-receipt"></i> Recibo TYT
+        </a>
+        <div class="nav-section-title">Mis Resultados</div>
+        <a href="#" class="nav-link" onclick="return showSection('ultimo-resultado', this)">
+            <i class="bi bi-bar-chart"></i> Ultimo Resultado
+        </a>
+        <a href="#" class="nav-link" onclick="return showSection('todos-resultados', this)">
+            <i class="bi bi-clock-history"></i> Todos los Resultados
+        </a>
+        <div class="nav-section-title">Beneficios</div>
+        <a href="#" class="nav-link" onclick="return showSection('beneficios', this)">
+            <i class="bi bi-award"></i> Mis Beneficios
+        </a>
+        <a href="#" class="nav-link" onclick="return showSection('resolucion', this)">
+            <i class="bi bi-file-earmark-ruled"></i> Resolucion
+        </a>
+        <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="/logout" class="nav-link" style="color:#ff6b6b;">
+                <i class="bi bi-box-arrow-left"></i> Cerrar Sesion
+            </a>
+        </div>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <h4 id="page-title"><i class="bi bi-speedometer2 me-2" style="color:#6366f1"></i>Dashboard</h4>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge-est"><i class="bi bi-mortarboard me-1"></i>Estudiante</span>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="section active">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="number" th:text="${resultados != null ? resultados.size() : 0}">0</div>
+                    <div class="label"><i class="bi bi-bar-chart me-1"></i>Resultados Registrados</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card" style="border-left-color:#28a745;">
+                    <div class="number" th:text="${estudiante != null and estudiante.aprobado ? 'Si' : 'No'}">No</div>
+                    <div class="label"><i class="bi bi-person-check me-1"></i>Aprobado Saber Pro</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card" style="border-left-color:#ffc107;">
+                    <div class="number" th:text="${resultados != null and !resultados.empty ? resultados[0].puntaje : '-'}">-</div>
+                    <div class="label"><i class="bi bi-trophy me-1"></i>Ultimo Puntaje</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerta si tiene recibo pendiente -->
+        <div th:if="${estudiante != null and estudiante.estadoRecibo == 'PENDIENTE'}"
+             class="alert d-flex align-items-center gap-3 mb-4"
+             style="background:rgba(245,158,11,0.1);border:1.5px solid rgba(245,158,11,0.4);border-radius:12px;color:#92400e;">
+            <i class="bi bi-hourglass-split fs-4"></i>
+            <div>
+                <strong>Recibo en revision</strong> — Tu recibo TYT fue enviado y esta siendo revisado por el coordinador.
+                Te notificaremos cuando sea aprobado.
+            </div>
+        </div>
+
+        <!-- Alerta si ya fue aprobado -->
+        <div th:if="${estudiante != null and estudiante.estadoRecibo == 'APROBADO'}"
+             class="alert d-flex align-items-center gap-3 mb-4"
+             style="background:rgba(16,185,129,0.1);border:1.5px solid rgba(16,185,129,0.4);border-radius:12px;color:#065f46;">
+            <i class="bi bi-check-circle-fill fs-4"></i>
+            <div>
+                <strong>Recibo aprobado</strong> — Tu recibo TYT fue aprobado. El coordinador ingresara tus notas pronto.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-circle me-2"></i>Bienvenido</div>
+            <div class="card-body p-4 text-center">
+                <div class="profile-avatar"><i class="bi bi-person-fill"></i></div>
+                <h5 class="fw-bold" th:text="${estudiante != null ? estudiante.primerNombre + ' ' + estudiante.primerApellido : 'Estudiante'}"></h5>
+                <p class="text-muted" th:text="${estudiante != null ? estudiante.correo : ''}"></p>
+                <span th:if="${estudiante != null and estudiante.aprobado}" class="badge bg-success fs-6 px-3 py-2">
+                    <i class="bi bi-check-circle me-1"></i>Aprobado para Saber Pro
+                </span>
+                <span th:if="${estudiante == null or !estudiante.aprobado}" class="badge bg-warning text-dark fs-6 px-3 py-2">
+                    <i class="bi bi-clock me-1"></i>Pendiente de aprobacion
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATOS PERSONALES -->
+    <div id="section-datos-personales" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-circle me-2"></i>Mis Datos Personales</div>
+            <div class="card-body p-4">
+                <div th:if="${estudiante != null}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">TIPO DE DOCUMENTO</label>
+                            <div class="fw-semibold" th:text="${estudiante.tipoDocumento}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">NUMERO DE DOCUMENTO</label>
+                            <div class="fw-semibold" th:text="${estudiante.numeroDocumento}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">NOMBRE COMPLETO</label>
+                            <div class="fw-semibold" th:text="${estudiante.primerNombre + ' ' + estudiante.primerApellido}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">CORREO</label>
+                            <div class="fw-semibold" th:text="${estudiante.correo}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">TELEFONO</label>
+                            <div class="fw-semibold" th:text="${estudiante.telefono}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">ESTADO SABER PRO</label>
+                            <div>
+                                <span th:if="${estudiante.aprobado}" class="badge bg-success">Aprobado</span>
+                                <span th:unless="${estudiante.aprobado}" class="badge bg-warning text-dark">Pendiente</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:unless="${estudiante != null}" class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>No se encontraron datos del estudiante.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECIBO TYT -->
+    <div id="section-recibo-tyt" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-receipt me-2"></i>Recibo de Pago TYT - Saber Pro</div>
+            <div class="card-body p-4">
+
+                <!-- Si ya tiene link registrado -->
+                <div th:if="${estudiante != null and estudiante.reciboTyt != null}">
+                    <div class="alert d-flex align-items-center gap-3 mb-4"
+                         th:classappend="${estudiante.estadoRecibo == 'APROBADO'} ? 'alert-success' : ''"
+                         style="border-radius:12px;"
+                         th:style="${estudiante.estadoRecibo != 'APROBADO'} ? 'background:rgba(245,158,11,0.1);border:1.5px solid rgba(245,158,11,0.4);' : ''">
+                        <i class="bi bi-link-45deg fs-3"
+                           th:style="${estudiante.estadoRecibo == 'APROBADO'} ? 'color:#065f46' : 'color:#d97706'"></i>
+                        <div>
+                            <div class="fw-bold mb-1">Link registrado:
+                                <a th:href="${estudiante.reciboTyt}" target="_blank"
+                                   style="word-break:break-all;font-weight:500;"
+                                   th:text="${estudiante.reciboTyt}">ver</a>
+                            </div>
+                            <span th:if="${estudiante.estadoRecibo == 'PENDIENTE'}" class="recibo-badge-pendiente">
+                                <i class="bi bi-hourglass-split me-1"></i>En revision por el coordinador
+                            </span>
+                            <span th:if="${estudiante.estadoRecibo == 'APROBADO'}" class="recibo-badge-aprobado">
+                                <i class="bi bi-check-circle me-1"></i>Recibo Aprobado
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Permitir actualizar el link -->
+                    <p class="text-muted small mb-3">¿Deseas actualizar el link? Ingresa uno nuevo:</p>
+                </div>
+
+                <!-- Si NO ha registrado link aun -->
+                <div th:unless="${estudiante != null and estudiante.reciboTyt != null}">
+                    <div class="alert" style="background:rgba(99,102,241,0.07);border:1.5px solid rgba(99,102,241,0.3);border-radius:12px;color:#312e81;" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>Importante:</strong> Para que el coordinador pueda aprobarte para presentar el Saber Pro,
+                        debes pegar el <strong>link</strong> de tu comprobante de pago TYT
+                        (Google Drive, OneDrive, Dropbox u otro enlace compartido).
+                    </div>
+                </div>
+
+                <!-- Formulario de link -->
+                <form th:action="@{/estudiante/subir-recibo}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="color:#312e81;">
+                            <i class="bi bi-link-45deg me-1"></i>Link del comprobante de pago TYT
+                        </label>
+                        <input type="url" name="linkRecibo" class="form-control"
+                               placeholder="https://drive.google.com/file/d/..."
+                               th:value="${estudiante != null ? estudiante.reciboTyt : ''}"
+                               required
+                               style="border:1.5px solid #a78bfa;border-radius:10px;padding:10px 14px;font-size:14px;">
+                        <div class="form-text mt-1" style="color:#6c757d;">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Asegurate de que el enlace sea <strong>publico o compartido</strong> para que el coordinador pueda verlo.
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-purple px-5">
+                        <i class="bi bi-send me-2"></i>Enviar Link
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ULTIMO RESULTADO -->
+    <div id="section-ultimo-resultado" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-bar-chart me-2"></i>Ultimo Resultado Saber Pro</div>
+            <div class="card-body p-4">
+                <div th:if="${resultados != null and !resultados.empty}">
+                    <div th:with="r=${resultados[0]}">
+                        <div class="text-center p-4 bg-light rounded mb-4">
+                            <div style="font-size:48px; font-weight:800; color:#312e81;" th:text="${r.puntaje}">0</div>
+                            <div class="text-muted">Puntaje Global</div>
+                            <span class="badge mt-2 px-3 py-2" style="background:#ede9fe;color:#312e81;font-size:14px;" th:text="${r.puntajeNivel}">-</span>
+                        </div>
+                        <h6 class="fw-bold mb-3">Desglose por Competencias</h6>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-pen me-2"></i>Comunicacion Escrita</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.comunicacionEscrita}">-</span>
+                                <span th:text="${r.comunicacionEscritaNivel}" th:classappend="
+                                    ${r.comunicacionEscritaNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.comunicacionEscritaNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.comunicacionEscritaNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-calculator me-2"></i>Razonamiento Cuantitativo</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.razonamientoCuantitativo}">-</span>
+                                <span th:text="${r.razonamientoCuantitativoNivel}" th:classappend="
+                                    ${r.razonamientoCuantitativoNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.razonamientoCuantitativoNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.razonamientoCuantitativoNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-book me-2"></i>Lectura Critica</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.lecturaCritica}">-</span>
+                                <span th:text="${r.lecturaCriticaNivel}" th:classappend="
+                                    ${r.lecturaCriticaNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.lecturaCriticaNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.lecturaCriticaNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-people me-2"></i>Competencias Ciudadanas</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.competenciasCiudadanas}">-</span>
+                                <span th:text="${r.competenciasCiudadanasNivel}" th:classappend="
+                                    ${r.competenciasCiudadanasNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.competenciasCiudadanasNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.competenciasCiudadanasNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-translate me-2"></i>Ingles</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.ingles}">-</span>
+                                <span class="nivel-badge" style="background:#f0fdf4;color:#166534;" th:text="${r.nivelIngles}">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-diagram-3 me-2"></i>Formulacion de Proyectos de Ingenieria</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.formulacionProyectos}">-</span>
+                                <span th:text="${r.formulacionProyectosNivel}" th:classappend="
+                                    ${r.formulacionProyectosNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.formulacionProyectosNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.formulacionProyectosNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-lightbulb me-2"></i>Pensamiento Cientifico - Mat. y Estadistica</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.pensamientoCientifico}">-</span>
+                                <span th:text="${r.pensamientoCientificoNivel}" th:classappend="
+                                    ${r.pensamientoCientificoNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.pensamientoCientificoNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.pensamientoCientificoNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                        <div class="competencia-row">
+                            <span><i class="bi bi-code-slash me-2"></i>Diseno de Software</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${r.disenoSoftware}">-</span>
+                                <span th:text="${r.disenoSoftwareNivel}" th:classappend="
+                                    ${r.disenoSoftwareNivel == 'Nivel 4'} ? 'nivel-badge nivel-4' :
+                                    (${r.disenoSoftwareNivel == 'Nivel 3'} ? 'nivel-badge nivel-3' :
+                                    (${r.disenoSoftwareNivel == 'Nivel 2'} ? 'nivel-badge nivel-2' : 'nivel-badge nivel-1'))">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:unless="${resultados != null and !resultados.empty}" class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Aun no tienes resultados registrados.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TODOS LOS RESULTADOS -->
+    <div id="section-todos-resultados" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-clock-history me-2"></i>Todos mis Resultados</div>
+            <div class="card-body">
+                <div th:if="${resultados != null and !resultados.empty}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" style="font-size:13px;">
+                            <thead>
+                                <tr>
+                                    <th>#</th><th>Registro</th><th>Puntaje</th><th>Nivel</th>
+                                    <th>Com. Escrita</th><th>Razon. Cuant.</th><th>Lectura</th>
+                                    <th>Comp. Ciud.</th><th>Ingles</th><th>Formulacion</th>
+                                    <th>Pens. Cient.</th><th>Dis. Software</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="r, i : ${resultados}">
+                                    <td th:text="${i.count}"></td>
+                                    <td th:text="${r.numeroRegistro}"></td>
+                                    <td><span class="fw-bold" th:text="${r.puntaje}"></span></td>
+                                    <td><span class="badge bg-secondary" th:text="${r.puntajeNivel}"></span></td>
+                                    <td><span th:text="${r.comunicacionEscrita}"></span> <small class="text-muted" th:text="${r.comunicacionEscritaNivel}"></small></td>
+                                    <td><span th:text="${r.razonamientoCuantitativo}"></span> <small class="text-muted" th:text="${r.razonamientoCuantitativoNivel}"></small></td>
+                                    <td><span th:text="${r.lecturaCritica}"></span> <small class="text-muted" th:text="${r.lecturaCriticaNivel}"></small></td>
+                                    <td><span th:text="${r.competenciasCiudadanas}"></span> <small class="text-muted" th:text="${r.competenciasCiudadanasNivel}"></small></td>
+                                    <td><span th:text="${r.ingles}"></span> <small class="text-muted" th:text="${r.nivelIngles}"></small></td>
+                                    <td><span th:text="${r.formulacionProyectos}"></span> <small class="text-muted" th:text="${r.formulacionProyectosNivel}"></small></td>
+                                    <td><span th:text="${r.pensamientoCientifico}"></span> <small class="text-muted" th:text="${r.pensamientoCientificoNivel}"></small></td>
+                                    <td><span th:text="${r.disenoSoftware}"></span> <small class="text-muted" th:text="${r.disenoSoftwareNivel}"></small></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div th:unless="${resultados != null and !resultados.empty}" class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>No tienes resultados registrados aun.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MIS BENEFICIOS -->
+    <div id="section-beneficios" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-award me-2"></i>Mis Beneficios Academicos</div>
+            <div class="card-body p-4">
+                <div th:if="${resultados != null and !resultados.empty}" th:with="r=${resultados[0]}">
+                    <div class="text-center mb-4">
+                        <div style="font-size:48px; font-weight:800; color:#312e81;" th:text="${r.puntaje}">0</div>
+                        <div class="text-muted">Tu puntaje global</div>
+                    </div>
+                    <div th:if="${r.puntaje >= 170}" class="alert alert-success text-center p-4">
+                        <i class="bi bi-trophy-fill fs-1 text-success"></i>
+                        <h4 class="mt-2 fw-bold">Matricula de Honor</h4>
+                        <p class="mb-0">Obtuviste nivel Superior. Tu matricula del proximo semestre es gratuita.</p>
+                    </div>
+                    <div th:if="${r.puntaje >= 150 and r.puntaje < 170}" class="alert alert-warning text-center p-4">
+                        <i class="bi bi-star-fill fs-1 text-warning"></i>
+                        <h4 class="mt-2 fw-bold">Descuento del 25%</h4>
+                        <p class="mb-0">Obtuviste nivel Alto. Tienes un descuento del 25% en tu proxima matricula.</p>
+                    </div>
+                    <div th:if="${r.puntaje >= 130 and r.puntaje < 150}" class="alert alert-info text-center p-4">
+                        <i class="bi bi-patch-check-fill fs-1 text-info"></i>
+                        <h4 class="mt-2 fw-bold">Reconocimiento Academico</h4>
+                        <p class="mb-0">Obtuviste nivel Medio. Recibiras un reconocimiento academico de la institucion.</p>
+                    </div>
+                    <div th:if="${r.puntaje < 130}" class="alert alert-secondary text-center p-4">
+                        <i class="bi bi-person fs-1 text-secondary"></i>
+                        <h4 class="mt-2 fw-bold">Sin Beneficio</h4>
+                        <p class="mb-0">Tu puntaje no alcanza el minimo para acceder a beneficios academicos.</p>
+                    </div>
+                </div>
+                <div th:unless="${resultados != null and !resultados.empty}" class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Aun no tienes resultados para calcular beneficios.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOLUCION -->
+    <div id="section-resolucion" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-file-earmark-ruled me-2"></i>Resolucion de Beneficios</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="card border-success h-100"><div class="card-body"><h6 class="fw-bold text-success"><i class="bi bi-trophy me-2"></i>Nivel Superior</h6><p class="mb-1">Puntaje mayor o igual a 170</p><p class="mb-0 text-muted small">Matricula de Honor</p></div></div></div>
+                    <div class="col-md-6"><div class="card border-warning h-100"><div class="card-body"><h6 class="fw-bold text-warning"><i class="bi bi-star me-2"></i>Nivel Alto</h6><p class="mb-1">Puntaje entre 150 y 169</p><p class="mb-0 text-muted small">Descuento 25% matricula</p></div></div></div>
+                    <div class="col-md-6"><div class="card border-info h-100"><div class="card-body"><h6 class="fw-bold text-info"><i class="bi bi-check-circle me-2"></i>Nivel Medio</h6><p class="mb-1">Puntaje entre 130 y 149</p><p class="mb-0 text-muted small">Reconocimiento academico</p></div></div></div>
+                    <div class="col-md-6"><div class="card border-secondary h-100"><div class="card-body"><h6 class="fw-bold text-secondary"><i class="bi bi-person me-2"></i>Sin Beneficio</h6><p class="mb-1">Puntaje menor a 130</p><p class="mb-0 text-muted small">No aplica</p></div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function showSection(name, el) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+        document.getElementById('section-' + name).classList.add('active');
+        el.classList.add('active');
+        return false;
+    }
+    function mostrarNombre(input) {
+        var el = document.getElementById('nombre-archivo');
+        if (input.files.length > 0) {
+            el.textContent = input.files[0].name;
+            el.style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>

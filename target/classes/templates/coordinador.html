@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinador - Saber Pro UTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --uts-green: #8DC63F;
+            --uts-green-dark: #6aa32e;
+            --uts-green-light: #a8d55a;
+            --uts-gray: #58595B;
+            --uts-gray-light: #8a8b8d;
+            --uts-dark: #1c1c1e;
+            --uts-sidebar: #0f2318;
+            --uts-sidebar-2: #163020;
+            --surface: #f4f6f0;
+            --card-bg: #ffffff;
+            --border: #e2e8d8;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--surface); margin: 0; }
+
+        .sidebar { width: 270px; min-height: 100vh; background: var(--uts-sidebar); position: fixed; top: 0; left: 0; z-index: 200; display: flex; flex-direction: column; border-right: 1px solid rgba(141,198,63,0.15); }
+        .sidebar-brand { padding: 24px 20px 20px; border-bottom: 1px solid rgba(141,198,63,0.15); }
+        .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .brand-icon { width: 42px; height: 42px; background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; box-shadow: 0 4px 12px rgba(141,198,63,0.35); }
+        .brand-text { color: #fff; font-weight: 800; font-size: 18px; line-height: 1; }
+        .brand-sub { color: rgba(141,198,63,0.7); font-size: 11px; margin-top: 2px; }
+        .brand-tagline { color: rgba(255,255,255,0.25); font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
+        .nav-section-title { color: rgba(141,198,63,0.45); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; padding: 16px 14px 4px; }
+        .sidebar nav { flex: 1; padding: 0 10px; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.5); padding: 10px 14px; border-radius: 10px; margin: 2px 0; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
+        .sidebar .nav-link i { font-size: 16px; width: 20px; text-align: center; }
+        .sidebar .nav-link:hover { background: rgba(141,198,63,0.1); color: var(--uts-green-light); }
+        .sidebar .nav-link.active { background: linear-gradient(90deg, rgba(141,198,63,0.2), rgba(141,198,63,0.05)); color: var(--uts-green); border-left: 3px solid var(--uts-green); }
+        .sidebar-footer { padding: 16px 10px 20px; border-top: 1px solid rgba(141,198,63,0.1); }
+        .sidebar-footer .nav-link { color: rgba(255,100,100,0.6); }
+        .sidebar-footer .nav-link:hover { background: rgba(255,100,100,0.1); color: #ff6b6b; }
+        .notif-dot { background: #ef4444; color: white; font-size: 10px; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; }
+
+        .main-content { margin-left: 270px; padding: 28px 32px; min-height: 100vh; }
+        .topbar { background: var(--card-bg); border-radius: 14px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .topbar h4 { margin: 0; font-weight: 700; font-size: 20px; color: var(--uts-dark); }
+        .badge-coord { background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark)); color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px; }
+        .stat-card { background: var(--card-bg); border-radius: 16px; padding: 22px; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px; }
+        .si-green { background: rgba(141,198,63,0.12); color: var(--uts-green-dark); }
+        .si-blue  { background: rgba(59,130,246,0.12); color: #3b82f6; }
+        .si-amber { background: rgba(245,158,11,0.12); color: #f59e0b; }
+        .si-red   { background: rgba(239,68,68,0.12);  color: #ef4444; }
+        .stat-number { font-size: 34px; font-weight: 800; color: var(--uts-dark); line-height: 1; margin-bottom: 4px; }
+        .stat-label { color: var(--uts-gray-light); font-size: 13px; font-weight: 500; }
+
+        .card { border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; background: var(--card-bg); }
+        .card-header { background: linear-gradient(135deg, var(--uts-sidebar), var(--uts-sidebar-2)); color: #fff; padding: 16px 20px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--uts-green); border-radius: 0 !important; }
+        .card-header .hdr-badge { background: rgba(141,198,63,0.2); color: var(--uts-green-light); font-size: 11px; margin-left: auto; border-radius: 20px; padding: 3px 10px; font-weight: 600; }
+
+        .table { font-size: 14px; margin: 0; }
+        .table thead th { background: #f8faf4; color: var(--uts-gray); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border: none; padding: 12px 16px; }
+        .table tbody td { padding: 12px 16px; vertical-align: middle; border-color: var(--border); }
+        .table tbody tr:hover { background: #f8faf4; }
+
+        .form-control, .form-select { border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; padding: 9px 14px; font-family: 'Outfit', sans-serif; }
+        .form-control:focus, .form-select:focus { border-color: var(--uts-green); box-shadow: 0 0 0 3px rgba(141,198,63,0.15); }
+        .form-label { font-weight: 600; font-size: 13px; color: var(--uts-gray); margin-bottom: 6px; }
+
+        .btn-uts { background: linear-gradient(135deg, var(--uts-green), var(--uts-green-dark)); border: none; color: #fff; border-radius: 10px; font-weight: 600; font-size: 14px; padding: 9px 20px; transition: all 0.2s; box-shadow: 0 4px 12px rgba(141,198,63,0.3); font-family: 'Outfit', sans-serif; cursor: pointer; }
+        .btn-uts:hover { background: linear-gradient(135deg, var(--uts-green-light), var(--uts-green)); color: #fff; transform: translateY(-1px); }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .badge-aprobado { background: rgba(141,198,63,0.12); color: var(--uts-green-dark); border: 1px solid rgba(141,198,63,0.35); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-pendiente { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-sin-recibo { background: rgba(107,114,128,0.1); color: #4b5563; border: 1px solid rgba(107,114,128,0.3); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        .form-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--uts-green-dark); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid rgba(141,198,63,0.2); }
+        .info-box { background: rgba(141,198,63,0.08); border: 1.5px solid rgba(141,198,63,0.3); border-radius: 12px; padding: 12px 16px; font-size: 13px; color: var(--uts-gray); margin-bottom: 20px; }
+        .alert-recibo { background: rgba(239,68,68,0.07); border: 1.5px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 12px 16px; font-size: 13px; color: #991b1b; margin-bottom: 20px; }
+
+        /* Notas form */
+        .notas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .nota-field { background: #f8faf4; border-radius: 12px; padding: 14px; border: 1.5px solid var(--border); }
+        .nota-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--uts-gray); margin-bottom: 6px; display: block; }
+        .nota-field input { border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 12px; width: 100%; font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600; }
+        .nota-field input:focus { outline: none; border-color: var(--uts-green); box-shadow: 0 0 0 3px rgba(141,198,63,0.15); }
+        .nivel-preview { font-size: 11px; margin-top: 4px; color: var(--uts-gray-light); font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div>
+                <div class="brand-text">Saber Pro</div>
+                <div class="brand-sub">UTS · 2026</div>
+            </div>
+        </div>
+        <div class="brand-tagline">Panel Coordinacion</div>
+    </div>
+    <nav class="mt-1">
+        <div class="nav-section-title">Principal</div>
+        <a href="#" class="nav-link active" data-section="dashboard">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <div class="nav-section-title">Estudiantes</div>
+        <a href="#" class="nav-link" data-section="nuevo-estudiante">
+            <i class="bi bi-person-plus"></i> Nuevo Estudiante
+        </a>
+        <a href="#" class="nav-link" data-section="listar-estudiantes">
+            <i class="bi bi-people"></i> Listar Estudiantes
+        </a>
+        <a href="#" class="nav-link" data-section="aprobar-estudiantes">
+            <i class="bi bi-person-check"></i> Aprobar Saber Pro
+            <span th:if="${conReciboPendiente != null and conReciboPendiente > 0}"
+                  class="notif-dot" th:text="${conReciboPendiente}"></span>
+        </a>
+        <a href="#" class="nav-link" data-section="ingresar-notas">
+            <i class="bi bi-pencil-square"></i> Ingresar Notas
+        </a>
+        <div class="nav-section-title">Informes</div>
+        <a href="#" class="nav-link" data-section="informe-general">
+            <i class="bi bi-file-earmark-bar-graph"></i> Informe General
+        </a>
+        <a href="#" class="nav-link" data-section="informe-beneficios">
+            <i class="bi bi-award"></i> Informe Beneficios
+        </a>
+        <div class="nav-section-title">Configuracion</div>
+        <a href="#" class="nav-link" data-section="resolucion">
+            <i class="bi bi-file-earmark-ruled"></i> Resolucion Beneficios
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout" class="nav-link"><i class="bi bi-box-arrow-left"></i> Cerrar Sesion</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <h4 id="page-title"><i class="bi bi-speedometer2 me-2" style="color:var(--uts-green)"></i>Dashboard</h4>
+        <div class="d-flex align-items-center gap-3">
+            <span style="color:var(--uts-gray-light);font-size:12px;" id="current-date"></span>
+            <span class="badge-coord"><i class="bi bi-person-gear me-1"></i>Coordinacion</span>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="section active">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-icon si-green"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-number" th:text="${totalEstudiantes != null ? totalEstudiantes : 0}">0</div>
+                <div class="stat-label">Total Estudiantes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon si-blue"><i class="bi bi-person-check-fill"></i></div>
+                <div class="stat-number" th:text="${totalAprobados != null ? totalAprobados : 0}">0</div>
+                <div class="stat-label">Aprobados Saber Pro</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon si-amber"><i class="bi bi-clock-fill"></i></div>
+                <div class="stat-number" th:text="${totalPendientes != null ? totalPendientes : 0}">0</div>
+                <div class="stat-label">Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon si-red"><i class="bi bi-receipt"></i></div>
+                <div class="stat-number" th:text="${conReciboPendiente != null ? conReciboPendiente : 0}">0</div>
+                <div class="stat-label">Recibos por Revisar</div>
+            </div>
+        </div>
+
+        <!-- Alerta si hay recibos pendientes -->
+        <div th:if="${conReciboPendiente != null and conReciboPendiente > 0}"
+             class="alert-recibo d-flex align-items-center gap-3 mb-4">
+            <i class="bi bi-bell-fill fs-5"></i>
+            <div>
+                Hay <strong th:text="${conReciboPendiente}"></strong> recibo(s) TYT pendientes de revision.
+                Ve a <strong>"Aprobar Saber Pro"</strong> para revisarlos.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-people-fill"></i> Estudiantes Registrados
+                <span class="hdr-badge" th:text="${(totalEstudiantes != null ? totalEstudiantes : 0) + ' registros'}">0 registros</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Correo</th><th>Recibo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}">
+                            <td style="color:var(--uts-gray-light);font-weight:600;" th:text="${i.count}"></td>
+                            <td style="font-weight:600;" th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.numeroDocumento}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.correo}"></td>
+                            <td>
+                                <span th:if="${e.estadoRecibo == 'PENDIENTE'}" class="badge-pendiente"><i class="bi bi-hourglass me-1"></i>Pendiente</span>
+                                <span th:if="${e.estadoRecibo == 'APROBADO'}" class="badge-aprobado"><i class="bi bi-check me-1"></i>Aprobado</span>
+                                <span th:if="${e.estadoRecibo == null}" class="badge-sin-recibo"><i class="bi bi-dash me-1"></i>Sin recibo</span>
+                            </td>
+                            <td>
+                                <span th:if="${e.aprobado}" class="badge-aprobado"><i class="bi bi-check-circle me-1"></i>Aprobado</span>
+                                <span th:unless="${e.aprobado}" class="badge-pendiente"><i class="bi bi-clock me-1"></i>Pendiente</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- NUEVO ESTUDIANTE -->
+    <div id="section-nuevo-estudiante" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-plus-fill"></i> Registrar Nuevo Estudiante</div>
+            <div class="card-body p-4">
+                <div class="info-box">
+                    <i class="bi bi-info-circle-fill me-2" style="color:var(--uts-green-dark)"></i>
+                    El estudiante iniciara sesion con su <strong>correo</strong> y la <strong>contrasena</strong> que asignes aqui.
+                </div>
+                <form th:action="@{/coordinador/guardar-estudiante}" method="post">
+                    <div class="form-section-title"><i class="bi bi-card-text me-2"></i>Datos de Identificacion</div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Tipo Documento</label>
+                            <select name="tipoDocumento" class="form-select" required>
+                                <option value="">Seleccione...</option>
+                                <option value="CC">Cedula de Ciudadania</option>
+                                <option value="TI">Tarjeta de Identidad</option>
+                                <option value="CE">Cedula Extranjeria</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Numero Documento</label>
+                            <input type="text" name="numeroDocumento" class="form-control" placeholder="Ej: 1098765432" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Primer Apellido</label>
+                            <input type="text" name="primerApellido" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Segundo Apellido</label>
+                            <input type="text" name="segundoApellido" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Primer Nombre</label>
+                            <input type="text" name="primerNombre" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Segundo Nombre</label>
+                            <input type="text" name="segundoNombre" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Correo (usuario de acceso)</label>
+                            <input type="email" name="correo" class="form-control" placeholder="correo@email.com" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Telefono / Celular</label>
+                            <input type="text" name="telefono" class="form-control" placeholder="3001234567">
+                        </div>
+                    </div>
+                    <div class="form-section-title mt-4"><i class="bi bi-shield-lock me-2"></i>Acceso al Sistema</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Contrasena</label>
+                            <input type="password" name="password" class="form-control" placeholder="Contrasena de acceso" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-uts px-5">
+                                <i class="bi bi-save me-1"></i>Guardar Estudiante
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- LISTAR ESTUDIANTES -->
+    <div id="section-listar-estudiantes" class="section">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-people-fill"></i> Todos los Estudiantes
+                <div class="ms-auto" style="width:220px;position:relative;">
+                    <i class="bi bi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--uts-gray-light);"></i>
+                    <input type="text" id="buscarEstudiante" class="form-control form-control-sm" style="padding-left:32px;" placeholder="Buscar...">
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0" id="tablaEstudiantes">
+                    <thead><tr><th>#</th><th>Nombre Completo</th><th>Documento</th><th>Correo</th><th>Telefono</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}">
+                            <td style="color:var(--uts-gray-light);font-weight:600;" th:text="${i.count}"></td>
+                            <td style="font-weight:600;" th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td style="color:var(--uts-gray-light);font-size:13px;" th:text="${e.tipoDocumento + ': ' + e.numeroDocumento}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.correo}"></td>
+                            <td th:text="${e.telefono}"></td>
+                            <td>
+                                <span th:if="${e.aprobado}" class="badge-aprobado"><i class="bi bi-check-circle me-1"></i>Aprobado</span>
+                                <span th:unless="${e.aprobado}" class="badge-pendiente"><i class="bi bi-clock me-1"></i>Pendiente</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/coordinador/eliminar-estudiante/{id}(id=${e.id})}"
+                                   class="btn btn-sm btn-outline-danger" style="border-radius:8px;font-size:12px;"
+                                   onclick="return confirm('Eliminar estudiante?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- APROBAR ESTUDIANTES (muestra recibos y aprueba) -->
+    <div id="section-aprobar-estudiantes" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-check-fill"></i> Revisar Recibos y Aprobar para Saber Pro</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Nombre</th><th>Documento</th>
+                            <th>Recibo TYT</th><th>Estado Recibo</th><th>Estado</th><th>Accion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}">
+                            <td style="color:var(--uts-gray-light);font-weight:600;" th:text="${i.count}"></td>
+                            <td style="font-weight:600;" th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.numeroDocumento}"></td>
+                            <td>
+                                <!-- Mostrar archivo si existe -->
+                                <span th:if="${e.reciboTyt != null}"
+                                      style="font-size:13px;color:#1e40af;">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>
+                                    <a th:href="@{'/uploads/recibos/' + ${e.reciboTyt}}" target="_blank"
+                                       style="color:#1e40af;" th:text="${e.reciboTyt}">ver</a>
+                                </span>
+                                <span th:unless="${e.reciboTyt != null}" class="text-muted" style="font-size:12px;">
+                                    <i class="bi bi-dash"></i> Sin recibo
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${e.estadoRecibo == 'PENDIENTE'}" class="badge-pendiente"><i class="bi bi-hourglass me-1"></i>Pendiente</span>
+                                <span th:if="${e.estadoRecibo == 'APROBADO'}" class="badge-aprobado"><i class="bi bi-check me-1"></i>Aprobado</span>
+                                <span th:if="${e.estadoRecibo == null}" class="badge-sin-recibo">Sin recibo</span>
+                            </td>
+                            <td>
+                                <span th:if="${e.aprobado}" class="badge-aprobado"><i class="bi bi-check-circle me-1"></i>Aprobado</span>
+                                <span th:unless="${e.aprobado}" class="badge-pendiente"><i class="bi bi-clock me-1"></i>Pendiente</span>
+                            </td>
+                            <td>
+                                <!-- Solo puede aprobar si tiene recibo PENDIENTE y no esta aprobado -->
+                                <a th:if="${!e.aprobado and e.estadoRecibo == 'PENDIENTE'}"
+                                   th:href="@{/coordinador/aprobar/{id}(id=${e.id})}"
+                                   class="btn btn-sm btn-uts">
+                                    <i class="bi bi-check-circle me-1"></i>Aprobar
+                                </a>
+                                <span th:if="${e.aprobado}" style="color:var(--uts-green-dark);font-size:13px;font-weight:600;">
+                                    <i class="bi bi-check-all"></i> Ya aprobado
+                                </span>
+                                <span th:if="${!e.aprobado and e.estadoRecibo != 'PENDIENTE'}"
+                                      style="color:var(--uts-gray-light);font-size:12px;">
+                                    Esperando recibo
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- INGRESAR NOTAS -->
+    <div id="section-ingresar-notas" class="section">
+        <div class="card mb-4">
+            <div class="card-header"><i class="bi bi-pencil-square"></i> Seleccionar Estudiante para Ingresar Notas</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Estado</th><th>Accion</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}" th:if="${e.aprobado}">
+                            <td style="color:var(--uts-gray-light);font-weight:600;" th:text="${i.count}"></td>
+                            <td style="font-weight:600;" th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.numeroDocumento}"></td>
+                            <td><span class="badge-aprobado"><i class="bi bi-check-circle me-1"></i>Aprobado</span></td>
+                            <td>
+                                <a th:href="@{/coordinador/ingresar-notas/{id}(id=${e.id})}"
+                                   class="btn btn-sm btn-uts">
+                                    <i class="bi bi-pencil me-1"></i>Ingresar / Editar Notas
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <!-- Mensaje si no hay aprobados: sintaxis Thymeleaf correcta sin stream() -->
+                <div th:if="${totalAprobados == 0}"
+                     class="text-center text-muted p-4">
+                    <i class="bi bi-info-circle me-2"></i>No hay estudiantes aprobados aun. Aprueba a un estudiante primero.
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULARIO DE NOTAS (visible cuando se llega via /coordinador/ingresar-notas/{id}) -->
+        <div th:if="${mostrarFormNotas != null and mostrarFormNotas}" class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-data"></i> Notas de:
+                <strong th:text="${estudianteSeleccionado != null ? estudianteSeleccionado.primerNombre + ' ' + estudianteSeleccionado.primerApellido : ''}"></strong>
+                <span class="hdr-badge" th:text="${estudianteSeleccionado != null ? estudianteSeleccionado.numeroDocumento : ''}"></span>
+            </div>
+            <div class="card-body p-4">
+                <div class="info-box">
+                    <i class="bi bi-calculator me-2" style="color:var(--uts-green-dark)"></i>
+                    Los <strong>niveles se calculan automaticamente</strong> segun la formula del ICFES:
+                    191-300 = Nivel 4 | 156-190 = Nivel 3 | 126-155 = Nivel 2 | 0-125 = Nivel 1
+                </div>
+                <form th:action="@{/coordinador/guardar-notas/{id}(id=${estudianteSeleccionado.id})}" method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Numero de Registro</label>
+                            <input type="text" name="numeroRegistro" class="form-control"
+                                   th:value="${resultado != null ? resultado.numeroRegistro : ''}"
+                                   placeholder="Ej: SNPBH20251234" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Puntaje Global Saber Pro</label>
+                            <input type="number" name="puntaje" class="form-control" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.puntaje : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-puntaje')">
+                            <div class="nivel-preview" id="prev-puntaje"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="bi bi-grid me-2"></i>Competencias Genericas</div>
+                    <div class="notas-grid mb-4">
+                        <div class="nota-field">
+                            <label>Comunicacion Escrita</label>
+                            <input type="number" name="comunicacionEscrita" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.comunicacionEscrita : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-ce')">
+                            <div class="nivel-preview" id="prev-ce"></div>
+                        </div>
+                        <div class="nota-field">
+                            <label>Razonamiento Cuantitativo</label>
+                            <input type="number" name="razonamientoCuantitativo" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.razonamientoCuantitativo : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-rc')">
+                            <div class="nivel-preview" id="prev-rc"></div>
+                        </div>
+                        <div class="nota-field">
+                            <label>Lectura Critica</label>
+                            <input type="number" name="lecturaCritica" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.lecturaCritica : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-lc')">
+                            <div class="nivel-preview" id="prev-lc"></div>
+                        </div>
+                        <div class="nota-field">
+                            <label>Competencias Ciudadanas</label>
+                            <input type="number" name="competenciasCiudadanas" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.competenciasCiudadanas : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-cc')">
+                            <div class="nivel-preview" id="prev-cc"></div>
+                        </div>
+                        <div class="nota-field">
+                            <label>Ingles (Nivel A1/A2/B1/B+)</label>
+                            <input type="number" name="ingles" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.ingles : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivelIngles(this, 'prev-ing')">
+                            <div class="nivel-preview" id="prev-ing"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="bi bi-cpu me-2"></i>Competencias Especificas - Ingenieria de Sistemas</div>
+                    <div class="notas-grid mb-4">
+                        <div class="nota-field">
+                            <label>Formulacion De Proyectos De Ingenieria</label>
+                            <input type="number" name="formulacionProyectos" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.formulacionProyectos : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-fp')">
+                            <div class="nivel-preview" id="prev-fp"></div>
+                        </div>
+                        <div class="nota-field">
+                            <label>Pensamiento Cientifico - Matematicas Y Estadistica</label>
+                            <input type="number" name="pensamientoCientifico" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.pensamientoCientifico : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-pc')">
+                            <div class="nivel-preview" id="prev-pc"></div>
+                        </div>
+                        <div class="nota-field">
+                            <label>Diseno De Software</label>
+                            <input type="number" name="disenoSoftware" min="0" max="300"
+                                   th:value="${resultado != null ? resultado.disenoSoftware : ''}"
+                                   placeholder="0-300" required
+                                   oninput="previewNivel(this, 'prev-ds')">
+                            <div class="nivel-preview" id="prev-ds"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-uts px-5">
+                        <i class="bi bi-save me-2"></i>Guardar Notas
+                    </button>
+                    <a href="/coordinador" class="btn btn-outline-secondary ms-2" style="border-radius:10px;">
+                        <i class="bi bi-x me-1"></i>Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORME GENERAL -->
+    <div id="section-informe-general" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-file-earmark-bar-graph-fill"></i> Informe General de Resultados</div>
+            <div class="card-body p-0">
+                <table class="table table-hover table-sm mb-0">
+                    <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Correo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e, i : ${estudiantes}">
+                            <td style="color:var(--uts-gray-light);font-weight:600;" th:text="${i.count}"></td>
+                            <td style="font-weight:600;" th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.numeroDocumento}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.correo}"></td>
+                            <td>
+                                <span th:if="${e.aprobado}" class="badge-aprobado">Aprobado</span>
+                                <span th:unless="${e.aprobado}" class="badge-pendiente">Sin aprobar</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORME BENEFICIOS -->
+    <div id="section-informe-beneficios" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-award-fill"></i> Informe de Beneficios Academicos</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Nombre</th><th>Documento</th><th>Correo</th><th>Beneficio</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e : ${estudiantes}" th:if="${e.aprobado}">
+                            <td style="font-weight:600;" th:text="${e.primerNombre + ' ' + e.primerApellido}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.numeroDocumento}"></td>
+                            <td style="color:var(--uts-gray-light);" th:text="${e.correo}"></td>
+                            <td><span style="background:rgba(59,130,246,0.1);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">Pendiente evaluacion</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESOLUCION -->
+    <div id="section-resolucion" class="section">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-file-earmark-ruled"></i> Resolucion de Beneficios</div>
+            <div class="card-body p-4">
+                <div class="info-box">
+                    <i class="bi bi-info-circle-fill me-2" style="color:var(--uts-green-dark)"></i>
+                    Criterios institucionales UTS para acceder a beneficios academicos segun resolucion vigente.
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6"><div style="border-radius:14px;padding:20px;border:1.5px solid rgba(141,198,63,0.4);background:rgba(141,198,63,0.05);"><div class="d-flex align-items-center gap-3 mb-2"><div style="width:40px;height:40px;background:rgba(141,198,63,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--uts-green-dark)"><i class="bi bi-trophy-fill"></i></div><h6 class="fw-bold mb-0" style="color:var(--uts-green-dark)">Nivel Superior</h6></div><p class="mb-1" style="font-size:14px">Puntaje mayor o igual a <strong>170 puntos</strong></p><p class="mb-0 text-muted" style="font-size:13px"><i class="bi bi-gift me-1"></i>Matricula de Honor</p></div></div>
+                    <div class="col-md-6"><div style="border-radius:14px;padding:20px;border:1.5px solid rgba(245,158,11,0.4);background:rgba(245,158,11,0.05);"><div class="d-flex align-items-center gap-3 mb-2"><div style="width:40px;height:40px;background:rgba(245,158,11,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#d97706"><i class="bi bi-star-fill"></i></div><h6 class="fw-bold mb-0" style="color:#d97706">Nivel Alto</h6></div><p class="mb-1" style="font-size:14px">Puntaje entre <strong>150 y 169 puntos</strong></p><p class="mb-0 text-muted" style="font-size:13px"><i class="bi bi-gift me-1"></i>Descuento 25% matricula</p></div></div>
+                    <div class="col-md-6"><div style="border-radius:14px;padding:20px;border:1.5px solid rgba(59,130,246,0.4);background:rgba(59,130,246,0.05);"><div class="d-flex align-items-center gap-3 mb-2"><div style="width:40px;height:40px;background:rgba(59,130,246,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#3b82f6"><i class="bi bi-patch-check-fill"></i></div><h6 class="fw-bold mb-0" style="color:#3b82f6">Nivel Medio</h6></div><p class="mb-1" style="font-size:14px">Puntaje entre <strong>130 y 149 puntos</strong></p><p class="mb-0 text-muted" style="font-size:13px"><i class="bi bi-gift me-1"></i>Reconocimiento academico</p></div></div>
+                    <div class="col-md-6"><div style="border-radius:14px;padding:20px;border:1.5px solid rgba(88,89,91,0.3);background:rgba(88,89,91,0.04);"><div class="d-flex align-items-center gap-3 mb-2"><div style="width:40px;height:40px;background:rgba(88,89,91,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#58595B"><i class="bi bi-person"></i></div><h6 class="fw-bold mb-0" style="color:#58595B">Sin Beneficio</h6></div><p class="mb-1" style="font-size:14px">Puntaje menor a <strong>130 puntos</strong></p><p class="mb-0 text-muted" style="font-size:13px"><i class="bi bi-x-circle me-1"></i>No aplica</p></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    var titles = {
+        'dashboard':           '<i class="bi bi-speedometer2 me-2" style="color:var(--uts-green)"></i>Dashboard',
+        'nuevo-estudiante':    '<i class="bi bi-person-plus me-2" style="color:var(--uts-green)"></i>Nuevo Estudiante',
+        'listar-estudiantes':  '<i class="bi bi-people me-2" style="color:var(--uts-green)"></i>Listar Estudiantes',
+        'aprobar-estudiantes': '<i class="bi bi-person-check me-2" style="color:var(--uts-green)"></i>Aprobar Saber Pro',
+        'ingresar-notas':      '<i class="bi bi-pencil-square me-2" style="color:var(--uts-green)"></i>Ingresar Notas',
+        'informe-general':     '<i class="bi bi-file-earmark-bar-graph me-2" style="color:var(--uts-green)"></i>Informe General',
+        'informe-beneficios':  '<i class="bi bi-award me-2" style="color:var(--uts-green)"></i>Informe Beneficios',
+        'resolucion':          '<i class="bi bi-file-earmark-ruled me-2" style="color:var(--uts-green)"></i>Resolucion Beneficios'
+    };
+
+    // -------------------------------------------------------
+    // Navegacion del sidebar — asignar eventos directamente
+    // El script esta al final del body, el DOM ya existe aqui
+    // -------------------------------------------------------
+    document.querySelectorAll('.sidebar .nav-link[data-section]').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var name = this.getAttribute('data-section');
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+            // Desactivar todos los links
+            document.querySelectorAll('.sidebar .nav-link').forEach(function(l) { l.classList.remove('active'); });
+            // Mostrar la seccion correcta
+            var target = document.getElementById('section-' + name);
+            if (target) target.classList.add('active');
+            // Marcar link activo
+            this.classList.add('active');
+            // Actualizar titulo
+            var titleEl = document.getElementById('page-title');
+            if (titleEl && titles[name]) titleEl.innerHTML = titles[name];
+        });
+    });
+
+    // -------------------------------------------------------
+    // Calculo de nivel igual que el Excel
+    // -------------------------------------------------------
+    function calcularNivel(v) {
+        if (v === '' || v === null || isNaN(v)) return '';
+        v = parseInt(v);
+        if (v >= 191 && v <= 300) return 'Nivel 4';
+        if (v >= 156 && v <= 190) return 'Nivel 3';
+        if (v >= 126 && v <= 155) return 'Nivel 2';
+        if (v >= 0   && v <= 125) return 'Nivel 1';
+        return 'Error';
+    }
+    function calcularNivelIngles(v) {
+        if (v === '' || isNaN(v)) return '';
+        v = parseInt(v);
+        if (v >= 191) return 'B+';
+        if (v >= 156) return 'B1';
+        if (v >= 126) return 'A2';
+        if (v >= 100) return 'A1';
+        return 'A-';
+    }
+
+    var colores = { 'Nivel 4':'#065f46', 'Nivel 3':'#1e40af', 'Nivel 2':'#92400e', 'Nivel 1':'#991b1b' };
+
+    function previewNivel(input, previewId) {
+        var n = calcularNivel(input.value);
+        var el = document.getElementById(previewId);
+        if (el) {
+            el.textContent = n ? '→ ' + n : '';
+            el.style.color = colores[n] || '#888';
+            el.style.fontWeight = '700';
+        }
+    }
+    function previewNivelIngles(input, previewId) {
+        var n = calcularNivelIngles(input.value);
+        var el = document.getElementById(previewId);
+        if (el) {
+            el.textContent = n ? '→ ' + n : '';
+            el.style.color = '#166534';
+            el.style.fontWeight = '700';
+        }
+    }
+
+    // -------------------------------------------------------
+    // Si viene desde /coordinador/ingresar-notas/{id},
+    // abrir automaticamente la seccion de notas
+    // -------------------------------------------------------
+    var mostrarNotas = /*[[${mostrarFormNotas}]]*/ false;
+    if (mostrarNotas) {
+        document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+        var secNotas = document.getElementById('section-ingresar-notas');
+        if (secNotas) secNotas.classList.add('active');
+        document.querySelectorAll('.sidebar .nav-link').forEach(function(l) { l.classList.remove('active'); });
+        var linkNotas = document.querySelector('.sidebar .nav-link[data-section="ingresar-notas"]');
+        if (linkNotas) linkNotas.classList.add('active');
+        var titleEl = document.getElementById('page-title');
+        if (titleEl) titleEl.innerHTML = titles['ingresar-notas'];
+    }
+
+    // -------------------------------------------------------
+    // Buscador en tabla de estudiantes
+    // -------------------------------------------------------
+    var buscar = document.getElementById('buscarEstudiante');
+    if (buscar) {
+        buscar.addEventListener('keyup', function() {
+            var v = this.value.toLowerCase();
+            document.querySelectorAll('#tablaEstudiantes tbody tr').forEach(function(r) {
+                r.style.display = r.textContent.toLowerCase().indexOf(v) > -1 ? '' : 'none';
+            });
+        });
+    }
+
+    // Fecha actual
+    var dateEl = document.getElementById('current-date');
+    if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('es-CO', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+    }
+</script>
+</body>
+</html>
